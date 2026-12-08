@@ -1,0 +1,157 @@
+erDiagram
+  project ||--o{ issue : has
+  project ||--o{ commit : has
+  project ||--o{ pull_request : has
+  project ||--o{ Identity_Role : has
+  person ||--|{ identity : has
+  identity ||--o{ Identity_Role : gets
+  identity ||--o{ issue : "reports / assigned"
+  identity ||--o{ commit : "authors / commits"
+  identity ||--o{ pull_request : "opens / merges"
+  identity ||--o{ comment : writes
+  identity ||--o{ review : writes
+  commit ||--o{ file_change : changes
+  pull_request |o--o| commit : "merge_commit_sha"
+  issue ||--o{ comment : has
+  pull_request ||--o{ comment : has
+  pull_request ||--o{ review : has
+  review ||--o{ review_comment : has
+  review_comment |o--o{ review_comment : "replies to"
+  commit ||--o{ commit_issue : mentions
+  issue ||--o{ commit_issue : "mentioned in"
+  pull_request ||--o{ pr_issue : mentions
+  issue ||--o{ pr_issue : "mentioned in"
+  issue ||--o{ issue_issue : mentions
+  issue ||--o{ issue_issue : "mentioned in"
+  pull_request ||--o{ pr_commit : contains
+  commit ||--o{ pr_commit : "part of"
+  project {
+    varchar project_id PK
+    varchar project_name
+  }
+  person {
+    int person_id PK
+    bool is_bot
+  }
+  identity {
+    int identity_id PK
+    int person_id FK
+    enum source
+    varchar email
+    varchar username
+    varchar login
+    varchar display_name
+  }
+  Identity_Role {
+    varchar project_id PK,FK
+    int identity_id PK,FK
+    varchar role_type
+  }
+  issue {
+    varchar project_id PK,FK "new"
+    enum source PK
+    varchar key PK
+    text summary
+    mediumtext description
+    varchar status
+    datetime created_date
+    datetime resolution_date
+    varchar type
+    varchar priority
+    varchar resolution
+    int assignee_id FK
+    int reporter_id FK
+  }
+  commit {
+    char sha PK
+    varchar project_id FK "new"
+    mediumtext message
+    int author_id FK
+    datetime author_date
+    int committer_id FK
+    datetime committer_date
+    bool in_main_history
+  }
+  pull_request {
+    varchar project_id PK,FK "new"
+    int pr_number PK
+    int author_id FK
+    int merged_by_id FK
+    char merge_commit_sha FK
+    text title
+    mediumtext body "new"
+    varchar state
+    datetime created_date
+    datetime closed_date
+    datetime merged_date
+    bool is_merged
+  }
+  file_change {
+    int file_change_id PK
+    char commit_sha FK
+    varchar old_path
+    varchar new_path
+    int additions
+    int deletions
+    enum change_type
+  }
+  comment {
+    int comment_id PK
+    varchar project_id FK "new"
+    enum source
+    bigint source_comment_id
+    int author_id FK
+    mediumtext body
+    datetime created_date
+    enum issue_source FK
+    varchar issue_key FK
+    int pr_number FK
+  }
+  review {
+    bigint review_id PK
+    varchar project_id FK "new"
+    int pr_number FK
+    int author_id FK
+    enum state
+    mediumtext body
+    datetime submitted_date
+  }
+  review_comment {
+    bigint review_comment_id PK
+    bigint review_id FK
+    int author_id FK
+    char commit_sha FK
+    varchar path
+    int line
+    mediumtext body
+    datetime created_date
+    bigint in_reply_to_id FK
+  }
+  commit_issue {
+    char commit_sha PK,FK
+    varchar project_id PK,FK "new"
+    enum issue_source PK,FK
+    varchar issue_key PK,FK
+    enum mention_type
+  }
+  pr_issue {
+    varchar project_id PK,FK "new"
+    int pr_number PK,FK
+    enum issue_source PK,FK
+    varchar issue_key PK,FK
+    enum mention_type
+  }
+  issue_issue {
+    varchar project_id PK,FK "new"
+    enum issue_source PK,FK "new"
+    varchar issue_key PK,FK "new"
+    varchar linked_project_id PK,FK "new"
+    enum linked_source PK,FK "new"
+    varchar linked_key PK,FK "new"
+    enum mention_type "new"
+  }
+  pr_commit {
+    varchar project_id PK,FK "new"
+    int pr_number PK,FK
+    char commit_sha PK,FK
+  }
